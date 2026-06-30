@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>水果节 · 八月健康挑战 — 神秘水果盲盒大挑战</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #F8F6F1; color: #2D2D2D; min-height: 100vh; overflow-x: hidden; line-height: 1.6;
+}
+.loading-screen {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #F8F6F1;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  z-index: 9999; transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+.loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.loading-logo { font-size: 60px; margin-bottom: 20px; animation: bounce 1s ease infinite; }
+.loading-text { font-size: 18px; color: #5B8C51; font-weight: 600; }
+.loading-bar { width: 200px; height: 4px; background: #ddd; border-radius: 2px; margin-top: 20px; overflow: hidden; }
+.loading-bar-fill { height: 100%; width: 0%; background: #5B8C51; border-radius: 2px; animation: loadFill 2s ease forwards; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+@keyframes loadFill { 0% { width: 0%; } 100% { width: 100%; } }
+
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; background: rgba(248, 246, 241, 0.95);
+  backdrop-filter: blur(12px); z-index: 100; padding: 12px 0;
+  border-bottom: 1px solid rgba(0,0,0,0.05); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-content { max-width: 1200px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 18px; color: #5B8C51; }
+.nav-logo span { font-size: 24px; }
+.nav-links { display: flex; gap: 24px; }
+.nav-link { font-size: 14px; color: #666; text-decoration: none; transition: all 0.3s; cursor: pointer; padding: 6px 0; border-bottom: 2px solid transparent; }
+.nav-link:hover { color: #5B8C51; border-bottom-color: #5B8C51; }
+.nav-mobile-btn { display: none; font-size: 24px; cursor: pointer; background: none; border: none; }
+@media (max-width: 768px) { .nav-links { display: none; } .nav-mobile-btn { display: block; } }
+
+.hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 100px 24px 60px; position: relative; overflow: hidden; }
+.hero-bg-decoration { position: absolute; width: 100%; height: 100%; top: 0; left: 0; pointer-events: none; overflow: hidden; }
+.floating-fruit { position: absolute; font-size: 40px; opacity: 0.08; animation: float 8s ease-in-out infinite; }
+.floating-fruit:nth-child(1) { top: 15%; left: 10%; animation-delay: 0s; }
+.floating-fruit:nth-child(2) { top: 60%; right: 15%; animation-delay: 2s; }
+.floating-fruit:nth-child(3) { top: 30%; left: 75%; animation-delay: 4s; }
+.floating-fruit:nth-child(4) { top: 80%; left: 20%; animation-delay: 1s; }
+.floating-fruit:nth-child(5) { top: 45%; right: 8%; animation-delay: 3s; }
+.floating-fruit:nth-child(6) { top: 10%; right: 30%; animation-delay: 5s; }
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(0deg); } 25% { transform: translateY(-20px) rotate(5deg); } 50% { transform: translateY(0) rotate(0deg); } 75% { transform: translateY(-15px) rotate(-5deg); } }
+.hero-content { max-width: 600px; text-align: center; position: relative; z-index: 1; }
+.hero-badge { display: inline-block; padding: 8px 20px; background: rgba(91, 140, 81, 0.1); color: #5B8C51; border-radius: 50px; font-size: 14px; font-weight: 600; letter-spacing: 2px; margin-bottom: 24px; animation: fadeInDown 0.8s ease; }
+.hero-title { font-size: 52px; font-weight: 800; color: #2D2D2D; line-height: 1.2; margin-bottom: 16px; animation: fadeInUp 0.8s ease 0.2s both; }
+.hero-title span { color: #5B8C51; }
+.hero-subtitle { font-size: 18px; color: #666; margin-bottom: 40px; animation: fadeInUp 0.8s ease 0.4s both; }
+.hero-cta { display: inline-flex; align-items: center; gap: 8px; padding: 16px 40px; background: #5B8C51; color: white; border-radius: 50px; font-size: 16px; font-weight: 600; text-decoration: none; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 20px rgba(91, 140, 81, 0.3); animation: fadeInUp 0.8s ease 0.6s both; border: none; cursor: pointer; }
+.hero-cta:hover { background: #4A7240; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(91, 140, 81, 0.4); }
+.hero-stats { display: flex; justify-content: center; gap: 40px; margin-top: 60px; animation: fadeInUp 0.8s ease 0.8s both; }
+.stat-item { text-align: center; }
+.stat-value { font-size: 32px; font-weight: 800; color: #5B8C51; }
+.stat-label { font-size: 13px; color: #666; margin-top: 4px; }
+@keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 768px) { .hero-title { font-size: 36px; } .hero-stats { gap: 24px; } .stat-value { font-size: 24px; } }
+
+.section { padding: 80px 24px; max-width: 1200px; margin: 0 auto; }
+.section-header { text-align: center; margin-bottom: 48px; }
+.section-tag { display: inline-block; padding: 6px 16px; background: rgba(91, 140, 81, 0.1); color: #5B8C51; border-radius: 50px; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+.section-title { font-size: 36px; font-weight: 700; color: #2D2D2D; }
+.section-desc { font-size: 16px; color: #666; margin-top: 12px; max-width: 500px; margin-left: auto; margin-right: auto; }
+@media (max-width: 768px) { .section { padding: 60px 20px; } .section-title { font-size: 28px; } }
+
+.rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.rule-card { background: #FFFFFF; border-radius: 28px; padding: 32px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #E5E5E5; position: relative; overflow: hidden; }
+.rule-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+.rule-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: #5B8C51; transform: scaleX(0); transition: transform 0.3s ease; }
+.rule-card:hover::before { transform: scaleX(1); }
+.rule-icon { font-size: 40px; margin-bottom: 16px; }
+.rule-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+.rule-text { font-size: 14px; color: #666; line-height: 1.8; }
+
+.prize-showcase { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; }
+.prize-item { background: #FFFFFF; border-radius: 28px; padding: 32px 24px; text-align: center; width: 200px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: 1px solid #E5E5E5; position: relative; }
+.prize-item:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+.prize-rank { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: white; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.prize-rank.gold { background: linear-gradient(135deg, #FFD700, #FFA500); }
+.prize-rank.silver { background: linear-gradient(135deg, #C0C0C0, #A0A0A0); }
+.prize-rank.bronze { background: linear-gradient(135deg, #CD7F32, #B87333); }
+.prize-emoji { font-size: 48px; margin-bottom: 12px; display: block; }
+.prize-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.prize-detail { font-size: 13px; color: #666; }
+
+.game-section { background: #FFFFFF; border-radius: 28px; padding: 48px 32px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); text-align: center; }
+.game-question { font-size: 20px; color: #2D2D2D; margin-bottom: 36px; font-weight: 500; }
+.game-question strong { color: #5B8C51; }
+.game-cards { display: flex; justify-content: center; gap: 24px; margin-bottom: 32px; flex-wrap: wrap; }
+.game-card { width: 180px; height: 220px; perspective: 1000px; cursor: pointer; position: relative; }
+.game-card-inner { width: 100%; height: 100%; position: relative; transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); transform-style: preserve-3d; border-radius: 20px; }
+.game-card.flipped .game-card-inner { transform: rotateY(180deg); }
+.game-card-front, .game-card-back { width: 100%; height: 100%; position: absolute; backface-visibility: hidden; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 8px 30px rgba(0,0,0,0.08); border: 2px dashed rgba(0,0,0,0.12); transition: box-shadow 0.3s ease; }
+.game-card:hover .game-card-front { box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+.game-card-front { color: white; font-size: 28px; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,0.2); padding: 20px; }
+.game-card-front .card-letter { font-size: 48px; font-weight: 800; margin-bottom: 8px; }
+.game-card-front .card-label { font-size: 14px; opacity: 0.9; }
+.game-card-back { transform: rotateY(180deg); font-size: 64px; background: #f8f8f8; }
+.game-card.card-a .game-card-front { background: linear-gradient(135deg, #a8c686, #8ab060); }
+.game-card.card-b .game-card-front { background: linear-gradient(135deg, #8bb8d8, #6a9ac5); }
+.game-card.card-c .game-card-front { background: linear-gradient(135deg, #e8b068, #d4953f); }
+.game-card.selected .game-card-front { box-shadow: 0 0 0 4px #5B8C51, 0 12px 32px rgba(0,0,0,0.15); animation: pulse 2s ease infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 4px #5B8C51, 0 12px 32px rgba(0,0,0,0.15); } 50% { box-shadow: 0 0 0 8px rgba(91,140,81,0.3), 0 12px 32px rgba(0,0,0,0.15); } }
+.game-card.shake { animation: shake 0.5s ease; }
+@keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px) rotate(-5deg); } 75% { transform: translateX(10px) rotate(5deg); } }
+.game-card-selected-hint { font-size: 15px; color: #5B8C51; font-weight: 600; margin-bottom: 20px; opacity: 0; transition: opacity 0.3s ease; min-height: 24px; }
+.game-card-selected-hint.show { opacity: 1; }
+.game-btn { padding: 16px 48px; background: #5B8C51; color: white; border: none; border-radius: 50px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-shadow: 0 4px 20px rgba(91, 140, 81, 0.3); }
+.game-btn:hover { background: #4A7240; transform: translateY(-2px); }
+.game-btn:disabled { background: #ccc; cursor: not-allowed; box-shadow: none; transform: none; }
+.game-footer { margin-top: 24px; font-size: 14px; color: #999; }
+@media (max-width: 768px) { .game-card { width: 140px; height: 180px; } .game-card-front .card-letter { font-size: 36px; } }
+
+.result-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(8px); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity 0.4s ease, visibility 0.4s ease; }
+.result-overlay.active { opacity: 1; visibility: visible; }
+.result-modal { background: #F8F6F1; border-radius: 28px; max-width: 520px; width: 90%; max-height: 90vh; overflow-y: auto; padding: 0; transform: translateY(40px) scale(0.95); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+.result-overlay.active .result-modal { transform: translateY(0) scale(1); }
+.result-header { padding: 40px 32px 24px; text-align: center; background: #FFFFFF; border-radius: 28px 28px 0 0; position: relative; }
+.result-close { position: absolute; top: 16px; right: 16px; width: 36px; height: 36px; border-radius: 50%; border: none; background: #f0f0f0; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.result-close:hover { background: #e0e0e0; }
+.result-emoji { font-size: 80px; line-height: 1; margin-bottom: 16px; animation: bounceIn 0.8s ease; }
+@keyframes bounceIn { 0% { transform: scale(0); } 50% { transform: scale(1.2); } 100% { transform: scale(1); } }
+.result-title { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+.result-subtitle { font-size: 15px; color: #666; }
+.result-body { padding: 24px 32px 32px; }
+.countdown-card { background: white; border-radius: 20px; padding: 20px; text-align: center; margin-bottom: 20px; border: 1px solid #E5E5E5; }
+.countdown-label { font-size: 13px; color: #999; margin-bottom: 8px; }
+.countdown-display { font-size: 28px; font-weight: 700; color: #F5A623; }
+.knowledge-card { background: white; border-radius: 20px; padding: 24px; margin-bottom: 16px; border: 1px solid #E5E5E5; }
+.knowledge-card:last-child { margin-bottom: 0; }
+.knowledge-title { font-size: 16px; font-weight: 700; color: #5B8C51; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.knowledge-text { font-size: 14px; color: #666; line-height: 1.8; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tag { background: rgba(91, 140, 81, 0.1); color: #5B8C51; padding: 6px 14px; border-radius: 50px; font-size: 13px; font-weight: 500; }
+.result-actions { display: flex; gap: 12px; margin-top: 24px; }
+.btn-share, .btn-retry { flex: 1; padding: 14px 24px; border-radius: 50px; font-size: 15px; font-weight: 600; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); border: none; }
+.btn-share { background: #5B8C51; color: white; box-shadow: 0 4px 16px rgba(91, 140, 81, 0.3); }
+.btn-share:hover { background: #4A7240; transform: translateY(-2px); }
+.btn-retry { background: transparent; color: #666; border: 2px solid #E5E5E5; }
+.btn-retry:hover { border-color: #666; color: #2D2D2D; }
+
+.leaderboard-table { background: #FFFFFF; border-radius: 28px; overflow: hidden; box-shadow: 0 8px 30px rgba(0,0,0,0.08); border: 1px solid #E5E5E5; }
+.leaderboard-row { display: flex; align-items: center; padding: 16px 24px; border-bottom: 1px solid #E5E5E5; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.leaderboard-row:hover { background: rgba(91, 140, 81, 0.03); }
+.leaderboard-row:last-child { border-bottom: none; }
+.leaderboard-rank { width: 40px; font-size: 16px; font-weight: 700; color: #999; }
+.leaderboard-rank.top { color: #F5A623; }
+.leaderboard-avatar { width: 40px; height: 40px; border-radius: 50%; background: #F8F6F1; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-right: 16px; }
+.leaderboard-info { flex: 1; }
+.leaderboard-name { font-size: 15px; font-weight: 600; }
+.leaderboard-meta { font-size: 12px; color: #999; margin-top: 2px; }
+.leaderboard-score { font-size: 18px; font-weight: 700; color: #5B8C51; }
+
+.tips-carousel { display: flex; gap: 20px; overflow-x: auto; padding: 8px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.tips-carousel::-webkit-scrollbar { display: none; }
+.tip-card { min-width: 280px; background: #FFFFFF; border-radius: 20px; padding: 28px; box-shadow: 0 8px 30px rgba(0,0,0,0.08); border: 1px solid #E5E5E5; scroll-snap-align: start; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+.tip-card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.12); }
+.tip-icon { font-size: 32px; margin-bottom: 12px; }
+.tip-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.tip-text { font-size: 14px; color: #666; line-height: 1.7; }
+
+.footer { background: #2D2D2D; color: rgba(255,255,255,0.7); padding: 60px 24px 32px; text-align: center; }
+.footer-logo { font-size: 24px; font-weight: 700; color: white; margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.footer-text { font-size: 14px; line-height: 1.8; max-width: 500px; margin: 0 auto 24px; }
+.footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 32px; }
+.footer-link { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 14px; transition: color 0.3s; }
+.footer-link:hover { color: white; }
+.footer-copyright { font-size: 13px; color: rgba(255,255,255,0.3); padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.1); }
+
+#confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 300; }
+
+.mobile-menu { position: fixed; top: 0; right: -100%; width: 280px; height: 100%; background: #FFFFFF; z-index: 150; padding: 80px 24px 24px; transition: right 0.4s ease; box-shadow: -8px 0 30px rgba(0,0,0,0.1); }
+.mobile-menu.active { right: 0; }
+.mobile-menu-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.3); z-index: 140; opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0.3s ease; }
+.mobile-menu-overlay.active { opacity: 1; visibility: visible; }
+.mobile-menu-link { display: block; padding: 16px 0; font-size: 16px; color: #2D2D2D; text-decoration: none; border-bottom: 1px solid #E5E5E5; transition: color 0.3s; }
+.mobile-menu-link:hover { color: #5B8C51; }
+.mobile-menu-close { position: absolute; top: 20px; right: 20px; font-size: 24px; background: none; border: none; cursor: pointer; }
+
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+<div class="loading-screen" id="loadingScreen">
+  <div class="loading-logo">🍊</div>
+  <div class="loading-text">水果节加载中...</div>
+  <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+</div>
+
+<nav class="nav" id="nav">
+  <div class="nav-content">
+    <div class="nav-logo"><span>🍃</span> 水果节</div>
+    <div class="nav-links">
+      <a href="#rules" class="nav-link">活动规则</a>
+      <a href="#prizes" class="nav-link">奖品</a>
+      <a href="#game" class="nav-link">盲盒挑战</a>
+      <a href="#leaderboard" class="nav-link">排行榜</a>
+      <a href="#tips" class="nav-link">护眼知识</a>
+    </div>
+    <button class="nav-mobile-btn" onclick="toggleMobileMenu()">☰</button>
+  </div>
+</nav>
+
+<div class="mobile-menu-overlay" id="mobileOverlay" onclick="toggleMobileMenu()"></div>
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-menu-close" onclick="toggleMobileMenu()">✕</button>
+  <a href="#rules" class="mobile-menu-link" onclick="toggleMobileMenu()">活动规则</a>
+  <a href="#prizes" class="mobile-menu-link" onclick="toggleMobileMenu()">奖品</a>
+  <a href="#game" class="mobile-menu-link" onclick="toggleMobileMenu()">盲盒挑战</a>
+  <a href="#leaderboard" class="mobile-menu-link" onclick="toggleMobileMenu()">排行榜</a>
+  <a href="#tips" class="mobile-menu-link" onclick="toggleMobileMenu()">护眼知识</a>
+</div>
+
+<section class="hero" id="hero">
+  <div class="hero-bg-decoration">
+    <div class="floating-fruit">🫐</div>
+    <div class="floating-fruit">🍌</div>
+    <div class="floating-fruit">🥝</div>
+    <div class="floating-fruit">🍎</div>
+    <div class="floating-fruit">🍊</div>
+    <div class="floating-fruit">🍇</div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">🎉 水果节 · 八月健康挑战</div>
+    <h1 class="hero-title">神秘水果<br><span>盲盒大挑战</span></h1>
+    <p class="hero-subtitle">程序员专属的护眼水果挑战，选对水果，守护你的代码人生 👨‍💻👩‍💻</p>
+    <a href="#game" class="hero-cta">立即参与挑战</a>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-value" id="statParticipants">2,847</div>
+        <div class="stat-label">已参与</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="statCorrect">68%</div>
+        <div class="stat-label">答对率</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value">3</div>
+        <div class="stat-label">神秘水果</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="rules">
+  <div class="section-header reveal">
+    <div class="section-tag">📋 活动规则</div>
+    <h2 class="section-title">如何参与挑战</h2>
+    <p class="section-desc">简单三步，赢取健康大奖</p>
+  </div>
+  <div class="rules-grid reveal">
+    <div class="rule-card">
+      <div class="rule-icon">🎁</div>
+      <div class="rule-title">选择盲盒</div>
+      <div class="rule-text">A、B、C 三个盲盒中，选择一个你认为程序员最该吃的护眼水果。每个盲盒对应一种神秘水果，选好后即可开箱。</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-icon">⏰</div>
+      <div class="rule-title">等待揭晓</div>
+      <div class="rule-text">选择完成后，等待 8 月 31 日揭晓正确答案。倒计时期间可以分享链接，邀请好友一起参与。</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-icon">🏆</div>
+      <div class="rule-title">赢取奖品</div>
+      <div class="rule-text">答对者自动参与抽奖，有机会赢取护眼大礼包、水果礼盒等丰厚奖品。分享结果还可获得额外抽奖机会。</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="prizes" style="background: #FFFFFF; border-radius: 28px; margin: 0 24px; max-width: 1152px; padding: 60px 32px;">
+  <div class="section-header reveal">
+    <div class="section-tag">🎁 丰厚奖品</div>
+    <h2 class="section-title">猜对赢大奖</h2>
+    <p class="section-desc">答对即有机会抽取以下奖品</p>
+  </div>
+  <div class="prize-showcase reveal">
+    <div class="prize-item">
+      <div class="prize-rank gold">1</div>
+      <span class="prize-emoji">🎁</span>
+      <div class="prize-name">护眼大礼包</div>
+      <div class="prize-detail">蓝莓礼盒 + 护眼仪<br>价值 ¥399</div>
+    </div>
+    <div class="prize-item">
+      <div class="prize-rank silver">2</div>
+      <span class="prize-emoji">🍇</span>
+      <div class="prize-name">水果礼盒</div>
+      <div class="prize-detail">进口水果组合<br>价值 ¥199</div>
+    </div>
+    <div class="prize-item">
+      <div class="prize-rank bronze">3</div>
+      <span class="prize-emoji">💝</span>
+      <div class="prize-name">健康零食包</div>
+      <div class="prize-detail">干果 + 坚果组合<br>价值 ¥99</div>
+    </div>
+    <div class="prize-item">
+      <div class="prize-rank" style="background: #8B7ED8;">✦</div>
+      <span class="prize-emoji">☕</span>
+      <div class="prize-name">咖啡券</div>
+      <div class="prize-detail">星巴克咖啡券<br>价值 ¥50</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="game">
+  <div class="section-header reveal">
+    <div class="section-tag">🎮 盲盒挑战</div>
+    <h2 class="section-title">你猜猜，哪个最护眼？</h2>
+    <p class="section-desc">点击选择盲盒，揭晓你的护眼水果</p>
+  </div>
+  <div class="game-section reveal">
+    <p class="game-question">你猜猜，哪个是 <strong>程序员</strong> 最该吃的护眼水果？</p>
+    <div class="game-cards" id="gameCards">
+      <div class="game-card card-a" data-fruit="A" onclick="selectGameCard(this)">
+        <div class="game-card-inner">
+          <div class="game-card-front">
+            <div class="card-letter">A</div>
+            <div class="card-label">神秘盲盒</div>
+          </div>
+          <div class="game-card-back">🫐</div>
+        </div>
+      </div>
+      <div class="game-card card-b" data-fruit="B" onclick="selectGameCard(this)">
+        <div class="game-card-inner">
+          <div class="game-card-front">
+            <div class="card-letter">B</div>
+            <div class="card-label">神秘盲盒</div>
+          </div>
+          <div class="game-card-back">🍌</div>
+        </div>
+      </div>
+      <div class="game-card card-c" data-fruit="C" onclick="selectGameCard(this)">
+        <div class="game-card-inner">
+          <div class="game-card-front">
+            <div class="card-letter">C</div>
+            <div class="card-label">神秘盲盒</div>
+          </div>
+          <div class="game-card-back">🥝</div>
+        </div>
+      </div>
+    </div>
+    <p class="game-card-selected-hint" id="gameHint">已选择：盲盒 <span id="gameHintLabel">-</span></p>
+    <button class="game-btn" id="gameBtn" onclick="openGameBox()" disabled>点我选一个 →</button>
+    <p class="game-footer">截止 8月31日 · 揭晓+抽奖</p>
+  </div>
+</section>
+
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-modal">
+    <div class="result-header">
+      <button class="result-close" onclick="closeResult()">✕</button>
+      <div class="result-emoji" id="resultEmoji">🫐</div>
+      <div class="result-title" id="resultTitle">恭喜你！</div>
+      <div class="result-subtitle" id="resultSubtitle">你抽中了程序员护眼首选水果</div>
+    </div>
+    <div class="result-body">
+      <div class="countdown-card">
+        <div class="countdown-label">距离抽奖揭晓还有</div>
+        <div class="countdown-display" id="countdown">计算中...</div>
+      </div>
+      <div class="knowledge-card">
+        <div class="knowledge-title">🎯 护眼小知识</div>
+        <div class="knowledge-text" id="knowledgeText">加载中...</div>
+        <div class="tag-list" id="tagList"></div>
+      </div>
+      <div class="knowledge-card">
+        <div class="knowledge-title">📅 推荐食用</div>
+        <div class="knowledge-text" id="eatText">加载中...</div>
+      </div>
+      <div class="result-actions">
+        <button class="btn-share" onclick="shareResult()">📤 分享结果</button>
+        <button class="btn-retry" onclick="retryGame()">🔄 再抽一次</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="leaderboard">
+  <div class="section-header reveal">
+    <div class="section-tag">🏆 排行榜</div>
+    <h2 class="section-title">今日热门选择</h2>
+    <p class="section-desc">看看大家都在选什么</p>
+  </div>
+  <div class="leaderboard-table reveal">
+    <div class="leaderboard-row">
+      <div class="leaderboard-rank top">1</div>
+      <div class="leaderboard-avatar">🫐</div>
+      <div class="leaderboard-info">
+        <div class="leaderboard-name">盲盒 A — 蓝莓</div>
+        <div class="leaderboard-meta">1,203 人选择 · 花青素护眼</div>
+      </div>
+      <div class="leaderboard-score">42%</div>
+    </div>
+    <div class="leaderboard-row">
+      <div class="leaderboard-rank top">2</div>
+      <div class="leaderboard-avatar">🍌</div>
+      <div class="leaderboard-info">
+        <div class="leaderboard-name">盲盒 B — 香蕉</div>
+        <div class="leaderboard-meta">892 人选择 · 能量之王</div>
+      </div>
+      <div class="leaderboard-score">31%</div>
+    </div>
+    <div class="leaderboard-row">
+      <div class="leaderboard-rank">3</div>
+      <div class="leaderboard-avatar">🥝</div>
+      <div class="leaderboard-info">
+        <div class="leaderboard-name">盲盒 C — 猕猴桃</div>
+        <div class="leaderboard-meta">752 人选择 · 维C之王</div>
+      </div>
+      <div class="leaderboard-score">27%</div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="tips">
+  <div class="section-header reveal">
+    <div class="section-tag">💡 护眼知识</div>
+    <h2 class="section-title">程序员护眼指南</h2>
+    <p class="section-desc">除了吃水果，这些习惯也很重要</p>
+  </div>
+  <div class="tips-carousel reveal">
+    <div class="tip-card">
+      <div class="tip-icon">👁️</div>
+      <div class="tip-title">20-20-20 法则</div>
+      <div class="tip-text">每工作 20 分钟，看 20 英尺（约 6 米）外的物体，持续 20 秒。这是最简单有效的护眼方法。</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">💧</div>
+      <div class="tip-title">保持眼部湿润</div>
+      <div class="tip-text">长时间盯着屏幕会减少眨眼次数，导致眼睛干涩。记得多眨眼，必要时使用人工泪液。</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🌙</div>
+      <div class="tip-title">夜间模式</div>
+      <div class="tip-text">开启电脑和手机的夜间模式/护眼模式，减少蓝光对眼睛的伤害。睡前 1 小时避免使用屏幕。</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🥗</div>
+      <div class="tip-title">均衡饮食</div>
+      <div class="tip-text">多吃富含叶黄素、花青素、维生素A的食物，如蓝莓、胡萝卜、菠菜、鸡蛋等。</div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🧘</div>
+      <div class="tip-title">眼部运动</div>
+      <div class="tip-text">定期做眼保健操，转动眼球，上下左右看。热敷眼睛也能缓解疲劳。</div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="footer-logo"><span>🍃</span> 水果节 · 八月健康挑战</div>
+  <p class="footer-text">守护程序员的眼睛健康，从每一口水果开始。本活动由公司人力资源部与健康中心联合举办。</p>
+  <div class="footer-links">
+    <a href="#" class="footer-link">活动规则</a>
+    <a href="#" class="footer-link">隐私政策</a>
+    <a href="#" class="footer-link">联系我们</a>
+  </div>
+  <div class="footer-copyright">© 2025 水果节 · 八月健康挑战. All rights reserved.</div>
+</footer>
+
+<canvas id="confetti-canvas"></canvas>
+
+<script>
+const fruitData = {
+  A: { emoji: '🫐', title: '恭喜你！', subtitle: '你抽中了程序员护眼首选水果——蓝莓', knowledge: '蓝莓富含花青素，能有效缓解长时间看屏幕导致的眼疲劳，促进视网膜细胞再生。研究表明，每天食用蓝莓可显著改善夜间视力，是程序员的最佳护眼伙伴。', eat: '每天一小把（约30-50颗），可作为下午茶零食，搭配酸奶效果更佳。冷冻蓝莓营养价值不变，可长期保存。', tags: ['富含花青素', '缓解眼疲劳', '改善夜视力', '抗氧化'] },
+  B: { emoji: '🍌', title: '厉害了！', subtitle: '你抽中了能量之王——香蕉', knowledge: '香蕉富含维生素A、钾和天然糖分，能为长时间编码的程序员快速补充能量。维生素A对维护角膜健康至关重要，而钾元素有助于缓解久坐导致的肌肉疲劳。', eat: '每天1-2根，早餐或工作间隙食用最佳。搭配坚果可延长饱腹感，避免下午茶暴食。', tags: ['快速补能量', '维生素A', '缓解疲劳', '便携'] },
+  C: { emoji: '🥝', title: '太棒了！', subtitle: '你抽中了维C之王——猕猴桃', knowledge: '猕猴桃的维生素C含量是橙子的3倍，能有效抗氧化、保护眼睛晶状体。同时富含叶黄素和玉米黄质，这两种成分是视网膜黄斑区的"天然墨镜"，可过滤有害蓝光。', eat: '每天1-2个，饭后食用帮助吸收。选择稍软的猕猴桃，营养价值更高。切片泡水也是不错的选择。', tags: ['维C之王', '过滤蓝光', '叶黄素', '抗氧化'] }
+};
+
+let selectedFruit = null;
+
+window.addEventListener('load', () => { setTimeout(() => { document.getElementById('loadingScreen').classList.add('hidden'); }, 2200); });
+
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('active');
+  document.getElementById('mobileOverlay').classList.toggle('active');
+}
+
+const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); }); }, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('nav');
+  if (window.scrollY > 50) nav.style.boxShadow = '0 2px 20px rgba(0,0,0,0.08)';
+  else nav.style.boxShadow = 'none';
+});
+
+function selectGameCard(card) {
+  document.querySelectorAll('.game-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected'); selectedFruit = card.dataset.fruit;
+  const hint = document.getElementById('gameHint');
+  document.getElementById('gameHintLabel').textContent = selectedFruit;
+  hint.classList.add('show');
+  const btn = document.getElementById('gameBtn'); btn.disabled = false; btn.textContent = '开箱 ' + selectedFruit + ' →';
+  card.classList.add('shake'); setTimeout(() => card.classList.remove('shake'), 500);
+}
+
+function openGameBox() {
+  if (!selectedFruit) return;
+  document.querySelectorAll('.game-card').forEach(c => c.classList.add('flipped'));
+  setTimeout(() => { showResult(selectedFruit); }, 1000);
+}
+
+function showResult(fruit) {
+  const data = fruitData[fruit]; if (!data) return;
+  document.getElementById('resultEmoji').textContent = data.emoji;
+  document.getElementById('resultTitle').textContent = data.title;
+  document.getElementById('resultSubtitle').textContent = data.subtitle;
+  document.getElementById('knowledgeText').textContent = data.knowledge;
+  document.getElementById('eatText').textContent = data.eat;
+  document.getElementById('tagList').innerHTML = data.tags.map(t => `<span class="tag">${t}</span>`).join('');
+  document.getElementById('resultOverlay').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  const newUrl = window.location.pathname + '?fruit=' + fruit;
+  window.history.replaceState({fruit: fruit}, '', newUrl);
+  startCountdown(); triggerConfetti();
+}
+
+function closeResult() { document.getElementById('resultOverlay').classList.remove('active'); document.body.style.overflow = ''; }
+
+function retryGame() {
+  closeResult(); selectedFruit = null;
+  document.querySelectorAll('.game-card').forEach(c => { c.classList.remove('selected', 'flipped'); });
+  document.getElementById('gameHint').classList.remove('show');
+  document.getElementById('gameBtn').disabled = true; document.getElementById('gameBtn').textContent = '点我选一个 →';
+  window.history.replaceState({}, '', window.location.pathname);
+  document.getElementById('game').scrollIntoView({ behavior: 'smooth' });
+}
+
+let countdownInterval;
+function startCountdown() {
+  if (countdownInterval) clearInterval(countdownInterval);
+  const target = new Date(new Date().getFullYear(), 7, 31, 23, 59, 59);
+  if (target < new Date()) target.setFullYear(target.getFullYear() + 1);
+  function update() {
+    const diff = target - new Date();
+    if (diff <= 0) { document.getElementById('countdown').textContent = '🎉 抽奖已揭晓！'; clearInterval(countdownInterval); return; }
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const secs = Math.floor((diff % (1000 * 60)) / 1000);
+    document.getElementById('countdown').textContent = `${days}天 ${String(hours).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  }
+  update(); countdownInterval = setInterval(update, 1000);
+}
+
+function shareResult() {
+  const url = window.location.href;
+  const data = selectedFruit ? fruitData[selectedFruit] : null;
+  const text = data ? `我在水果节盲盒挑战中抽中了${data.emoji}，快来试试你的运气！` : '快来参加水果节盲盒挑战！';
+  if (navigator.share) { navigator.share({ title: '神秘水果盲盒大挑战', text: text, url: url }); }
+  else { navigator.clipboard.writeText(url + '\n' + text).then(() => { alert('链接已复制到剪贴板！快去分享吧 🎉'); }).catch(() => { prompt('复制以下链接分享：', url + '\n' + text); }); }
+}
+
+function triggerConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const particles = [];
+  const colors = ['#5B8C51', '#F5A623', '#6B9BD1', '#E89B45', '#FFD700', '#8FBC8F'];
+  for (let i = 0; i < 100; i++) {
+    particles.push({ x: Math.random() * canvas.width, y: -20, vx: (Math.random() - 0.5) * 4, vy: Math.random() * 3 + 2, size: Math.random() * 8 + 4, color: colors[Math.floor(Math.random() * colors.length)], rotation: Math.random() * Math.PI * 2, rotationSpeed: (Math.random() - 0.5) * 0.2 });
+  }
+  let frame = 0;
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height); let active = false;
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.rotation += p.rotationSpeed;
+      if (p.y < canvas.height + 20) active = true;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rotation); ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size); ctx.restore();
+    });
+    frame++; if (active && frame < 200) requestAnimationFrame(animate); else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  animate();
+}
+
+function checkUrlParams() {
+  const params = new URLSearchParams(window.location.search);
+  const fruit = params.get('fruit');
+  if (fruit && fruitData[fruit]) { selectedFruit = fruit; showResult(fruit); }
+}
+window.addEventListener('DOMContentLoaded', checkUrlParams);
+
+function animateCounter(el, target, duration) {
+  const start = 0; const startTime = performance.now();
+  function update(currentTime) {
+    const elapsed = currentTime - startTime; const progress = Math.min(elapsed / duration, 1);
+    const ease = 1 - Math.pow(1 - progress, 3); const current = Math.floor(start + (target - start) * ease);
+    el.textContent = current.toLocaleString(); if (progress < 1) requestAnimationFrame(update);
+  }
+  requestAnimationFrame(update);
+}
+const statsObserver = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) { const val = document.getElementById('statParticipants'); animateCounter(val, 2847, 2000); statsObserver.disconnect(); } }); }, { threshold: 0.5 });
+statsObserver.observe(document.getElementById('statParticipants'));
+</script>
+</body>
+</html>
